@@ -1,0 +1,57 @@
+name: Build ACS SSC27Official APK
+
+on:
+  push:
+    paths:
+      - 'ACS_SSC27Official_Android_Project.zip'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install Android 17 SDK and Build Tools
+        run: |
+          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Extract Android project ZIP
+        run: |
+          unzip -q ACS_SSC27Official_Android_Project.zip -d build-source
+          test -f build-source/ACS_SSC27Official_Android_Project/gradlew
+          test -f build-source/ACS_SSC27Official_Android_Project/app/build.gradle
+
+      - name: Build debug APK
+        working-directory: build-source/ACS_SSC27Official_Android_Project
+        run: bash ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK output
+        run: test -s build-source/ACS_SSC27Official_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACS-SSC27Official-debug-APK
+          path: build-source/ACS_SSC27Official_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
