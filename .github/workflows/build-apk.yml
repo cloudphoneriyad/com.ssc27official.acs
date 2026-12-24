@@ -14,7 +14,7 @@ jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
 
     steps:
       - name: Check out repository
@@ -26,27 +26,52 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK tools
+      - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@v4
-        with:
-          packages: ''
 
-      - name: Install Android 17 SDK and Build Tools
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Install Android 17 SDK platform and compatible Build Tools
         run: |
-          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
+          sdkmanager --channel=0 --install \
+            "platforms;android-37.0" \
+            "build-tools;36.0.0" \
+            "platform-tools"
+
+      - name: Verify Android SDK packages
+        run: |
+          test -d "$ANDROID_HOME/platforms/android-37.0"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
+          echo "Android API 37.0 platform and Build Tools 36.0.0 are installed."
 
       - name: Extract Android project ZIP
         run: |
           unzip -q ACS_SSC27Official_Android_Project.zip -d build-source
-          test -f build-source/ACS_SSC27Official_Android_Project/gradlew
-          test -f build-source/ACS_SSC27Official_Android_Project/app/build.gradle
+          PROJECT_DIR="build-source/ACS_SSC27Official_Android_Project"
+          test -f "$PROJECT_DIR/settings.gradle"
+          test -f "$PROJECT_DIR/build.gradle"
+          test -f "$PROJECT_DIR/app/build.gradle"
+          test -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Remove incomplete Gradle wrapper
+        run: |
+          rm -f "$PROJECT_DIR/gradlew" "$PROJECT_DIR/gradlew.bat"
+          rm -rf "$PROJECT_DIR/gradle/wrapper"
+
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+          cache-provider: basic
 
       - name: Build debug APK
         working-directory: build-source/ACS_SSC27Official_Android_Project
-        run: bash ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Verify APK output
-        run: test -s build-source/ACS_SSC27Official_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+        run: test -s "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
