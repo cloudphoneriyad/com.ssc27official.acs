@@ -21,6 +21,9 @@ android {
 
     buildFeatures {
         buildConfig true
+        // AGP 9 disables generated resource values by default.
+        // The debug build uses resValue for its separate Preview app label.
+        resValues true
     }
 
     buildTypes {
