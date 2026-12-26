@@ -1324,13 +1324,21 @@
     function renderSettings() {
       const pref=safeRead(STORAGE_KEYS.theme,'system'), contrast=safeRead(STORAGE_KEYS.contrast,false), reduce=safeRead(STORAGE_KEYS.motion,false);
       const saved=bookmarkedKeys().size, watched=historyItems().length, done=completedKeys().size;
-      const updateChannel=(document.documentElement.dataset.contentChannel||'stable').toUpperCase();
+      let nativeUpdateInfo=null;
+      try { if(window.SSC27Android?.getUpdateInfo) nativeUpdateInfo=JSON.parse(window.SSC27Android.getUpdateInfo()||'{}'); } catch(_) {}
+      const updateChannel=(nativeUpdateInfo?.channel||document.documentElement.dataset.contentChannel||'stable').toUpperCase();
+      const activeContentVersion=nativeUpdateInfo?.activeVersion||'1.2.0';
+      const pendingContentVersion=nativeUpdateInfo?.pendingVersion||'';
+      const previewTools=nativeUpdateInfo?.preview===true ? `<article class="settings-card settings-card-wide preview-developer-card"><div class="settings-card-head"><span class="settings-icon tertiary">${icon('edit_note')}</span><div><h2>Developer tools</h2><p>Test a prepared class-library package without publishing it to GitHub.</p></div></div><div class="settings-actions"><button class="tonal-button" data-action="import-content">${icon('description')} Import HTML package (.zip)</button><span class="support-copy">Preview only · accepts a structured content ZIP, not a standalone HTML file.</span></div></article>` : '';
+      const initialUpdateTitle=pendingContentVersion?`Content update ${esc(pendingContentVersion)} is ready`:'Automatic content checks enabled';
+      const initialUpdateDescription=pendingContentVersion?'Restart the app to try the downloaded content. Your previous version is kept for rollback.':`Content ${esc(activeContentVersion)} · Channel: ${updateChannel} · Opens the saved library first, then checks in the background.`;
       return `<section class="page-intro"><span class="eyebrow">PERSONALIZE YOUR SPACE</span><h1 class="page-title">Settings</h1><p class="page-subtitle">Make the library feel right for your device, your eyes and your study flow.</p></section>
         <section class="settings-grid">
           <article class="settings-card settings-card-wide"><div class="settings-card-head"><span class="settings-icon">${icon('palette')}</span><div><h2>Appearance</h2><p>ACS Expressive is the default. Android 12+ can also use wallpaper colors.</p></div></div><div class="segmented-control" role="group" aria-label="Color theme"><button data-action="set-theme" data-theme="system" class="segment ${pref==='system'?'active':''}">System</button><button data-action="set-theme" data-theme="light" class="segment ${pref==='light'?'active':''}">Light</button><button data-action="set-theme" data-theme="dark" class="segment ${pref==='dark'?'active':''}">Dark</button></div><div class="settings-actions"><button class="tonal-button" data-action="toggle-device-colors">${icon('palette')} ${document.documentElement.dataset.colorSource==='device'?'Use ACS colors':'Use device colors'}</button><button class="text-button" data-action="toggle-contrast">${icon('tune')} ${contrast?'Disable high contrast':'High contrast'}</button></div></article>
           <article class="settings-card"><div class="settings-card-head"><span class="settings-icon secondary">${icon('spellcheck')}</span><div><h2>Motion</h2><p>Keep transitions calm when you need them.</p></div></div><button class="setting-switch ${reduce?'on':''}" data-action="toggle-motion" role="switch" aria-checked="${reduce}"><span></span><b>Reduce motion</b></button></article>
           <article class="settings-card"><div class="settings-card-head"><span class="settings-icon tertiary">${icon('library_books')}</span><div><h2>Your learning</h2><p>Your activity stays on this device.</p></div></div><div class="settings-metrics"><div><strong>${saved}</strong><span>Saved</span></div><div><strong>${watched}</strong><span>History</span></div><div><strong>${done}</strong><span>Completed</span></div></div><button class="text-button danger-text" data-action="clear-local-progress">Clear local learning data</button></article>
-          <article class="settings-card settings-card-wide"><div class="settings-card-head"><span class="settings-icon">${icon('update')}</span><div><h2>Content updates</h2><p>HTML library updates independently from the Android app.</p></div></div><div class="update-status-card"><span class="update-status-indicator"></span><div><strong>Automatic content updates enabled</strong><span>Channel: ${updateChannel} · The app opens the saved library first and checks in the background.</span></div></div><div class="settings-actions"><button class="tonal-button" data-action="refresh-content">${icon('update')} Check for updates</button><span class="support-copy">Android preview/release build required for GitHub update checks.</span></div></article>
+          <article class="settings-card settings-card-wide"><div class="settings-card-head"><span class="settings-icon">${icon('update')}</span><div><h2>Content updates</h2><p>HTML library updates independently from the Android app.</p></div></div><div class="update-status-card" id="native-update-status" data-status="${pendingContentVersion?'ready':'idle'}"><span class="update-status-indicator"></span><div><strong id="native-update-title">${initialUpdateTitle}</strong><span id="native-update-description">${initialUpdateDescription}</span></div></div><div class="settings-actions"><button class="tonal-button" id="refresh-content-button" data-action="refresh-content">${icon('update')} Check for updates</button><button class="tonal-button" id="restart-content-button" data-action="restart-content" ${pendingContentVersion?'':'hidden'}>${icon('update')} Restart now</button><span class="support-copy">The current library stays available while an update is checked and staged.</span></div></article>
+          ${previewTools}
           <article class="settings-card"><div class="settings-card-head"><span class="settings-icon">${icon('school')}</span><div><h2>About</h2><p>ACS SSC27Official learning library.</p></div></div><div class="about-rows"><div><span>App</span><strong>ACS SSC27Official</strong></div><div><span>Design</span><strong>Material 3 Expressive</strong></div><div><span>English typeface</span><strong>Google Sans Flex</strong></div><div><span>Content architecture</span><strong>Versioned HTML</strong></div></div></article>
         </section>`;
     }
@@ -1353,7 +1361,12 @@
       const labels={home:'লাইব্রেরি',courses:'Courses',course:courseName(),subject:getSubject(state.subject).label,search:'Search',saved:'Bookmarks',history:'Watch history',settings:'Settings'};
       el.innerHTML = state.page==='home' ? `<strong>লাইব্রেরি</strong>` : `<button data-action="home">লাইব্রেরি</button>${icon('chevron_right')}<strong>${esc(labels[state.page]||'Library')}</strong>`;
       const activeAction = state.page==='home'?'home':state.page==='courses'?'courses':state.page==='course'||state.page==='subject'?(state.course==='academic'?'open-academic':'open-frb'):state.page;
-      document.querySelectorAll('.nav-item,.bottom-nav-item').forEach(n=>n.classList.toggle('active',n.dataset.action===activeAction || ((state.page==='course'||state.page==='subject')&&n.classList.contains('bottom-nav-item')&&n.dataset.action==='courses') || (state.page==='course'&&n.dataset.action==='open-frb') || (state.page==='subject'&&n.dataset.action===(state.course==='academic'?'open-academic':'open-frb'))));
+      document.querySelectorAll('.nav-item,.bottom-nav-item').forEach(n=>{
+        const isCourseSection = (state.page==='course'||state.page==='subject')
+          && n.classList.contains('bottom-nav-item') && n.dataset.action==='courses';
+        // A course detail page highlights its own course only. Do not also force FRB active.
+        n.classList.toggle('active', n.dataset.action===activeAction || isCourseSection);
+      });
       updateSavedCount();
       const footerLink = document.getElementById('footer-link');
       if (footerLink) {
@@ -1664,6 +1677,21 @@
       }
     }, { once: true });
 
+    // Native updater callbacks update this card without re-rendering the Settings page.
+    window.acsUpdateStatus = (status, detail='') => {
+      const card=document.getElementById('native-update-status');
+      const title=document.getElementById('native-update-title');
+      const description=document.getElementById('native-update-description');
+      const refresh=document.getElementById('refresh-content-button');
+      const restart=document.getElementById('restart-content-button');
+      const titles={checking:'Checking for content updates…',ready:'A content update is ready',current:'You are up to date',error:'Could not check for updates'};
+      if(card) card.dataset.status=status;
+      if(title) title.textContent=titles[status]||'Content update status';
+      if(description) description.textContent=detail||(status==='error'?'Your current library is safe. Try again when you have an internet connection.':'');
+      if(refresh) refresh.disabled=status==='checking';
+      if(restart) restart.hidden=status!=='ready';
+    };
+
     document.addEventListener('click', async (event) => {
       const bookmarkButton=event.target.closest('[data-bookmark-key]');
       if(bookmarkButton) { const record=findRecord(bookmarkButton.dataset.bookmarkKey); if(record) { toggleBookmark(record.course,record.item); if(state.page==='saved') navigate({page:'saved'}); } return; }
@@ -1697,7 +1725,9 @@
       else if(action==='toggle-contrast') { const on=document.documentElement.dataset.highContrast!=='true'; document.documentElement.dataset.highContrast=String(on); safeWrite(STORAGE_KEYS.contrast,on); showToast(on?'High contrast enabled':'High contrast disabled'); if(state.page==='settings') navigate({page:'settings'}); }
       else if(action==='toggle-motion') { const on=document.documentElement.dataset.reduceMotion!=='true'; document.documentElement.dataset.reduceMotion=String(on); safeWrite(STORAGE_KEYS.motion,on); showToast(on?'Reduced motion enabled':'Full motion enabled'); if(state.page==='settings') navigate({page:'settings'}); }
       else if(action==='toggle-device-colors') { if(document.documentElement.dataset.colorSource==='device') clearDynamicColors(); else applyDeviceDynamicColors(true); if(state.page==='settings') navigate({page:'settings'}); }
-      else if(action==='refresh-content') { if(window.SSC27Android?.checkForUpdates) { window.SSC27Android.checkForUpdates(); showToast('Checking for content updates…'); } else showToast('Update checks run in the installed Android app.'); }
+      else if(action==='refresh-content') { if(window.SSC27Android?.checkForUpdates) { window.acsUpdateStatus?.('checking','Checking the '+(document.documentElement.dataset.contentChannel||'stable')+' content channel.'); window.SSC27Android.checkForUpdates(); } else showToast('Update checks run in the installed Android app.'); }
+      else if(action==='restart-content') { if(window.SSC27Android?.restartWithStagedContent) window.SSC27Android.restartWithStagedContent(); else showToast('Restart is available in the installed Android app.'); }
+      else if(action==='import-content') { if(window.SSC27Android?.importContentPackage) window.SSC27Android.importContentPackage(); else showToast('HTML package import is available in ACS Preview only.'); }
       else if(action==='toggle-slide') {
         const card=actionEl.closest('.player-slide-card'), panel=card&&card.querySelector('.slide-inline-viewer');
         if(panel) { if(panel.hidden) { panel.innerHTML=`<iframe src="${esc(actionEl.dataset.slideUrl)}" title="Class slides" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen" allowfullscreen></iframe>`; panel.hidden=false; actionEl.textContent='Close'; } else { panel.hidden=true; panel.innerHTML=''; actionEl.textContent='Open'; } }

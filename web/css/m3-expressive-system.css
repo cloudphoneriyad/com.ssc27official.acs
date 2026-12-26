@@ -116,7 +116,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav-item:hover::after { opacity: 1; }
 .nav-item:hover { transform: translateX(2px); }
 .nav-item.active { background: var(--secondary-container); color: var(--on-secondary-container); font-weight: 700; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--secondary) 12%, transparent); }
-.nav-item.active::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 3px; border-radius: 0 99px 99px 0; background: var(--secondary); }
+.nav-item.active::before { content: ""; position: absolute; left: 8px; top: 12px; bottom: 12px; width: 3px; border-radius: 99px; background: var(--secondary); }
 .nav-item .material-symbols-rounded { width: 22px; height: 22px; font-size: 22px; }
 .nav-count { margin-left: auto; min-width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 99px; padding: 0 7px; color: var(--on-surface-variant); background: var(--surface-container-high); font-size: 11px; font-weight: 700; }
 .nav-item.active .nav-count { color: var(--on-secondary-container); background: color-mix(in srgb, var(--secondary) 18%, transparent); }
@@ -396,6 +396,10 @@ html[data-theme="dark"] .hero { color: var(--on-surface); background:
 .update-status-card > div { display: flex; flex-direction: column; gap: 4px; }
 .update-status-card strong { font-size: 12px; font-weight: 720; }
 .update-status-card span { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.update-status-card[data-status="checking"] .update-status-indicator { background: var(--tertiary); box-shadow: 0 0 0 5px color-mix(in srgb, var(--tertiary) 15%, transparent); animation: update-pulse 1.15s ease-in-out infinite; }
+.update-status-card[data-status="ready"] .update-status-indicator { background: var(--success); box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 15%, transparent); }
+.update-status-card[data-status="error"] .update-status-indicator { background: var(--error); box-shadow: 0 0 0 5px color-mix(in srgb, var(--error) 15%, transparent); }
+@keyframes update-pulse { 50% { transform: scale(.78); opacity: .72; } }
 .danger-text { color: var(--error); }
 
 /* Player and modal */

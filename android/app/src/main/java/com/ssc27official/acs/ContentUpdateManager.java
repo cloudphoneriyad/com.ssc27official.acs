@@ -106,6 +106,15 @@ public final class ContentUpdateManager {
         return isValidVersion(active) ? active : BUNDLED_VERSION;
     }
 
+    public synchronized String getPendingVersion() {
+        String pending = readMarker("pending-version");
+        return isValidVersion(pending) ? pending : "";
+    }
+
+    public synchronized boolean hasPendingUpdate() {
+        return !getPendingVersion().isEmpty();
+    }
+
     public synchronized void markContentLoaded() {
         String trial = readMarker("trial-version");
         if (trial != null && trial.equals(readMarker("active-version"))) {
@@ -266,10 +275,16 @@ public final class ContentUpdateManager {
     private JSONObject validateContentPackage(File directory, String expectedVersion, String expectedChannel) throws IOException, JSONException {
         File index = new File(directory, "index.html");
         File metadata = new File(directory, "content-version.json");
-        File bengali = new File(directory, "fonts/acs_bengali.ttf");
         File english = new File(directory, "fonts/google_sans_flex.ttf");
-        if (!index.isFile() || index.length() == 0 || !metadata.isFile() || !bengali.isFile() || !english.isFile()) {
-            throw new IOException("Content package is missing index.html, metadata or required fonts");
+        File optionalBengali = new File(directory, "fonts/acs_bengali.ttf");
+        if (!index.isFile() || index.length() == 0 || !metadata.isFile() || !english.isFile()) {
+            throw new IOException("Content package is missing index.html, content-version.json or Google Sans Flex");
+        }
+        // ACS Bengali is optional until its redistribution permission is confirmed.
+        // When present, the CSS @font-face can use fonts/acs_bengali.ttf; otherwise
+        // the HTML font stack falls back to the device's Bengali system font.
+        if (optionalBengali.exists() && !optionalBengali.isFile()) {
+            throw new IOException("Optional ACS Bengali font asset is not a regular file");
         }
         JSONObject versionJson = new JSONObject(readText(metadata, 64 * 1024));
         String actualVersion = versionJson.optString("contentVersion", "");

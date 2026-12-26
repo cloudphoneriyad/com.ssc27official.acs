@@ -25,7 +25,7 @@ This project is the Android shell for the ACS SSC27Official learning library. It
 ## Typography
 
 - English/Latin: Google Sans Flex v6.000, downloaded from the official Google Fonts GitHub release. The Android archive SHA-256 is pinned in `app/build.gradle` and in `scripts/prepare_google_sans_flex.py`.
-- Bengali on Android: project-provided `acs_bengali.ttf`, used only for Bengali Unicode. The font file is intentionally not included in this source ZIP; copy it to `app/src/main/assets/fonts/acs_bengali.ttf` before building.
+- Bengali on Android: uses the device's Bengali system-font fallback by default. An optional `acs_bengali.ttf` can be added only after confirming its licence permits app embedding and redistribution.
 - PC: Google Sans Flex for English; Bengali uses the computer's installed Bengali system font because the supplied Bengali TTF metadata restricts it to Android/non-PC use.
 - The Google Sans Flex OFL licence is fetched during the build and copied into the app/content package.
 
@@ -35,10 +35,10 @@ This project is the Android shell for the ACS SSC27Official learning library. It
 
 The repository workflow `.github/workflows/android-build.yml` builds a debug preview APK. It uses JDK 17, Gradle 9.6.0, Android SDK Platform `android-37.0` and Build Tools `36.0.0`, which match the AGP 9.5.0 compatibility requirements. The workflow installs Gradle directly through `gradle/actions/setup-gradle` because this project does not include a Gradle Wrapper JAR. The debug package is `com.ssc27official.acs.preview` and checks the beta content channel.
 
-1. Add the approved Bengali font at `android/app/src/main/assets/fonts/acs_bengali.ttf`.
-2. Push the full repository to the `main` branch.
-3. Open GitHub **Actions → Build ACS SSC27Official Android (Preview) → Run workflow**.
-4. Download the `ACS-SSC27Official-preview-v1.2.0` artifact and install it.
+1. Push the full repository to the `main` branch.
+2. Open GitHub **Actions → Build ACS SSC27Official Android (Preview) → Run workflow**.
+3. Download the `ACS-SSC27Official-preview-v1.2.0` artifact and install it.
+4. The custom Bengali TTF is optional; the app falls back to the device's Bengali system font until an approved redistributable font is available.
 
 The release workflow `.github/workflows/android-release.yml` builds and publishes the stable APK. It requires a persistent Android signing keystore in repository Actions secrets. Keep that keystore and passwords backed up; future APK updates must use the same signing identity.
 
@@ -55,7 +55,7 @@ The HTML app and the Android APK have separate version numbers. Changes to cours
 
 ## Developer preview HTML import
 
-The hidden import gesture exists in the **debug/preview build only**: tap the small app-information line in the footer seven times within the short gesture window. It opens Android's document picker for a content ZIP. The app validates the ZIP structure, content version and required assets before staging it. The stable release build ignores this bridge method and contains no active importer.
+The **Preview Settings** page exposes a visible `Import HTML package (.zip)` control. It opens Android's document picker for a structured content ZIP. The app validates the ZIP structure, content version and required assets before staging it. Google Sans Flex is required; the optional ACS Bengali TTF is not required and the device system font is used as a fallback. The older seven-tap footer gesture remains available as a backup. The stable release build does not expose the importer.
 
 The import feature is a preview convenience, not an authentication mechanism. Only import packages you created or trust.
 

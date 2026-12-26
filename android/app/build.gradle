@@ -151,7 +151,7 @@ tasks.register('syncWebContent', Sync) {
     doFirst {
         def bengaliFont = file('src/main/assets/fonts/acs_bengali.ttf')
         if (!bengaliFont.isFile()) {
-            throw new GradleException('Missing Android Bengali font. Add acs_bengali.ttf to app/src/main/assets/fonts/ before building.')
+            logger.lifecycle('ACS Bengali TTF not bundled: using the Android Bengali system-font fallback. Add the custom font only after redistribution rights are confirmed.')
         }
     }
     from(webSourceDir)

@@ -60,8 +60,6 @@ def main() -> int:
         current_version = current.get("contentVersion", "0.0.0")
         if re.fullmatch(r"\d+\.\d+\.\d+", current_version) and semver_tuple(args.version) <= semver_tuple(current_version):
             raise SystemExit(f"New {args.channel} content version {args.version} must be greater than the currently published version {current_version}.")
-    if not BENGALI_FONT.is_file():
-        raise SystemExit("Bengali font is missing from android/app/src/main/assets/fonts/. Add the owner-approved Android font before publishing.")
     private_key = Path(args.private_key).resolve()
     if not private_key.is_file():
         raise SystemExit("Content-signing private key file does not exist.")
@@ -76,8 +74,9 @@ def main() -> int:
     }
     (WEB_DIR / "content-version.json").write_text(json.dumps(version_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # Package the canonical web source plus the Android-only Bengali face.
-    required = [WEB_DIR / "index.html", WEB_DIR / "fonts/google_sans_flex.ttf", WEB_DIR / "licenses/Google-Sans-Flex-OFL.txt", BENGALI_FONT]
+    # Google Sans Flex is required. ACS Bengali remains optional until its
+    # redistribution rights are confirmed; without it, Android uses its system fallback.
+    required = [WEB_DIR / "index.html", WEB_DIR / "fonts/google_sans_flex.ttf", WEB_DIR / "licenses/Google-Sans-Flex-OFL.txt"]
     missing = [str(path.relative_to(REPO_ROOT)) for path in required if not path.is_file()]
     if missing:
         raise SystemExit("Content package is missing required files: " + ", ".join(missing))
@@ -89,7 +88,8 @@ def main() -> int:
         for path in sorted(WEB_DIR.rglob("*")):
             if path.is_file() and path.name not in {".DS_Store"}:
                 zf.write(path, path.relative_to(WEB_DIR).as_posix())
-        zf.write(BENGALI_FONT, "fonts/acs_bengali.ttf")
+        if BENGALI_FONT.is_file():
+            zf.write(BENGALI_FONT, "fonts/acs_bengali.ttf")
 
     package_bytes = package.read_bytes()
     sha = hashlib.sha256(package_bytes).hexdigest()

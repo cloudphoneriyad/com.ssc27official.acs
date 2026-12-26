@@ -133,22 +133,42 @@ public class MainActivity extends Activity {
             String html = contentUpdateManager.readIndexHtml();
             // Keep the stable synthetic HTTPS origin required by YouTube's embedded player.
             webView.loadDataWithBaseURL(APP_BASE_URL, html, "text/html", "UTF-8", APP_BASE_URL);
-            contentUpdateManager.checkForUpdates(BuildConfig.CONTENT_CHANNEL, new ContentUpdateManager.UpdateListener() {
-                @Override public void onUpdateStaged(String version) {
-                    if (version == null || isFinishing()) return;
-                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
-                            "Content update " + version + " is ready. It will activate next time you open the app.",
-                            Toast.LENGTH_LONG).show());
-                }
-                @Override public void onNoUpdate() { }
-                @Override public void onError(String message) {
-                    android.util.Log.w("ACSContentUpdater", message);
-                }
-            });
+            // Content checks run in the background after the last working library is displayed.
+            checkForContentUpdates(true);
         } catch (IOException exception) {
             Toast.makeText(this, "Could not load the class library.", Toast.LENGTH_LONG).show();
             android.util.Log.e("ACSContentUpdater", "Bundled or active HTML could not be opened", exception);
         }
+    }
+
+    private void checkForContentUpdates(boolean notifyWhenReady) {
+        if (contentUpdateManager == null) return;
+        emitUpdateStatus("checking", "Checking the " + BuildConfig.CONTENT_CHANNEL + " content channel.");
+        contentUpdateManager.checkForUpdates(BuildConfig.CONTENT_CHANNEL, new ContentUpdateManager.UpdateListener() {
+            @Override public void onUpdateStaged(String version) {
+                if (version == null || isFinishing()) return;
+                String message = "Content " + version + " has been downloaded and verified. Restart to try it.";
+                emitUpdateStatus("ready", message);
+                if (notifyWhenReady) runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "Content update " + version + " is ready. Restart to apply it.", Toast.LENGTH_LONG).show());
+            }
+            @Override public void onNoUpdate() {
+                emitUpdateStatus("current", "Content " + contentUpdateManager.getActiveVersion() + " is the latest available version on this channel.");
+            }
+            @Override public void onError(String message) {
+                android.util.Log.w("ACSContentUpdater", message);
+                emitUpdateStatus("error", "The current library is safe. " + (message == null ? "Try again later." : message));
+            }
+        });
+    }
+
+    private void emitUpdateStatus(String status, String detail) {
+        runOnUiThread(() -> {
+            if (webView == null || isFinishing()) return;
+            String js = "window.acsUpdateStatus&&window.acsUpdateStatus("
+                    + JSONObject.quote(status) + "," + JSONObject.quote(detail == null ? "" : detail) + ");";
+            webView.evaluateJavascript(js, null);
+        });
     }
 
     /**
@@ -314,6 +334,49 @@ public class MainActivity extends Activity {
                 android.util.Log.w("ACSTheme", "Could not resolve Android dynamic color roles", exception);
                 return "";
             }
+        }
+
+        @JavascriptInterface
+        public boolean isPreviewBuild() {
+            return BuildConfig.DEBUG;
+        }
+
+        @JavascriptInterface
+        public String getUpdateInfo() {
+            try {
+                JSONObject info = new JSONObject();
+                info.put("channel", BuildConfig.CONTENT_CHANNEL);
+                info.put("activeVersion", contentUpdateManager == null ? "1.2.0" : contentUpdateManager.getActiveVersion());
+                info.put("pendingVersion", contentUpdateManager == null ? "" : contentUpdateManager.getPendingVersion());
+                info.put("appVersion", BuildConfig.VERSION_NAME);
+                info.put("preview", BuildConfig.DEBUG);
+                return info.toString();
+            } catch (Exception exception) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void checkForUpdates() {
+            runOnUiThread(() -> checkForContentUpdates(false));
+        }
+
+        @JavascriptInterface
+        public void restartWithStagedContent() {
+            runOnUiThread(() -> {
+                if (contentUpdateManager != null && contentUpdateManager.hasPendingUpdate()) {
+                    Toast.makeText(MainActivity.this, "Opening the staged class library…", Toast.LENGTH_SHORT).show();
+                    recreate();
+                } else {
+                    Toast.makeText(MainActivity.this, "No staged content update is waiting.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void importContentPackage() {
+            if (!BuildConfig.DEBUG) return;
+            runOnUiThread(MainActivity.this::openContentImporter);
         }
 
         @JavascriptInterface

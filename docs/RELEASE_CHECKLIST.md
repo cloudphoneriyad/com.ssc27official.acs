@@ -8,9 +8,12 @@
 - [ ] Verify ACS amber primary, coral secondary and blue tertiary source roles; do not add isolated decorative hex values to components.
 - [ ] Verify device wallpaper colors on Android 12+ and ACS fallback colors on older Android / PC.
 - [ ] Test desktop drawer, tablet rail, phone bottom navigation and the combined All courses page.
+- [ ] On tablet, verify exactly one of FRB / Academic is highlighted after opening either course; check the inset active rail.
+- [ ] In Preview Settings, verify the visible Import HTML package button opens the file picker and is absent from Stable.
+- [ ] Import a content ZIP containing `index.html`, `content-version.json` and Google Sans Flex; confirm Bengali system fallback works when no approved `acs_bengali.ttf` is included.
 - [ ] Test Home, Courses, course detail, subject, chapter expansion, global search, Saved, History, Player and Settings.
 - [ ] Test bookmarks, continue learning, local completion, clear local data and share/clipboard fallback.
-- [ ] Verify Google Sans Flex English and Android-only Bengali font placement; confirm font redistribution rights before public distribution.
+- [ ] Verify Google Sans Flex English and Bengali system-font fallback; do not bundle the supplied custom Bengali TTF until redistribution rights are confirmed.
 - [ ] Check contrast pairs, keyboard focus, accessible button labels and reduced-motion settings.
 - [ ] Run `python scripts/validate_project.py`, Python compilation, YAML validation and content publisher signature tests.
 - [ ] Publish beta content and install the Preview APK on WSA plus a physical Android phone.
@@ -28,7 +31,7 @@
 ## Before stable APK publication
 
 - [ ] APK versionCode is increased and versionName is updated.
-- [ ] APK is signed with the permanent production keystore; confirm the signing identity is unchanged from the previous stable release.
+- [ ] APK is signed with the permanent production keystore; record its certificate SHA-256 and confirm it is the intended long-term identity.
 - [ ] APK signing keystore and passwords have secure offline backups.
 - [ ] Public font and asset licenses have been reviewed.
 - [ ] Run clean install and update install tests.
