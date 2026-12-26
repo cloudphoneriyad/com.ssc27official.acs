@@ -1,0 +1,9 @@
+<resources>
+    <color name="app_background">#111319</color>
+    <color name="app_surface">#191D25</color>
+    <color name="app_primary">#F5BE68</color>
+    <color name="app_secondary">#FFB2BD</color>
+    <color name="app_tertiary">#8CCBF0</color>
+    <color name="app_text">#F2E6D6</color>
+    <color name="launcher_background">#FFFFFF</color>
+</resources>

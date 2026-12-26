@@ -1,0 +1,164 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ssc27official.acs'
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
+
+    defaultConfig {
+        applicationId 'com.ssc27official.acs'
+        minSdk 24
+        targetSdk 37
+        versionCode 15
+        versionName '1.2.0'
+        buildConfigField 'String', 'CONTENT_CHANNEL', '"stable"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            buildConfigField 'String', 'CONTENT_CHANNEL', '"stable"'
+        }
+        debug {
+            // Keep preview builds isolated from public stable app data and updater state.
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+            resValue 'string', 'app_name', 'ACS SSC27Official Preview'
+            buildConfigField 'String', 'CONTENT_CHANNEL', '"beta"'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}']
+        }
+    }
+}
+
+dependencies {
+    // Official AndroidX helper for serving bundled and downloaded HTML over a local HTTPS origin.
+    implementation 'androidx.webkit:webkit:1.16.0'
+}
+
+// The public release workflow supplies these values from GitHub Actions secrets.
+// Debug/preview builds do not require or use the production signing key.
+def releaseKeystorePath = System.getenv('ACS_ANDROID_KEYSTORE_PATH')
+if (releaseKeystorePath) {
+    android.signingConfigs.create('release') {
+        storeFile file(releaseKeystorePath)
+        storePassword System.getenv('ACS_ANDROID_KEYSTORE_PASSWORD')
+        keyAlias System.getenv('ACS_ANDROID_KEY_ALIAS')
+        keyPassword System.getenv('ACS_ANDROID_KEY_PASSWORD')
+    }
+    android.buildTypes.release.signingConfig android.signingConfigs.release
+}
+
+// Google Sans Flex v6.000 is downloaded from Google's official release asset and
+// verified against the SHA-256 published on the release page. No third-party mirror.
+def googleSansZipUrl = 'https://github.com/googlefonts/googlesans-flex/releases/download/v6.000/GoogleSansFlex-v6.000.Android.zip'
+def googleSansZipSha256 = 'f153366c94657ef1963d0a3a8852ba397f24e8b81f08a212acb342c6dff8f7e6'
+def webSourceDir = rootProject.file('../web')
+def googleSansOutput = new File(webSourceDir, 'fonts/google_sans_flex.ttf')
+
+tasks.register('prepareGoogleSansFlex') {
+    outputs.file(googleSansOutput)
+    doLast {
+        def licenseFile = new File(webSourceDir, 'licenses/Google-Sans-Flex-OFL.txt')
+        if (googleSansOutput.isFile() && googleSansOutput.length() > 100_000L && licenseFile.isFile() && licenseFile.length() > 1000L) return
+        googleSansOutput.parentFile.mkdirs()
+        logger.lifecycle('Downloading Google Sans Flex v6.000 from the official Google Fonts GitHub release…')
+        def connection = new URL(googleSansZipUrl).openConnection()
+        connection.setConnectTimeout(20000)
+        connection.setReadTimeout(30000)
+        connection.setRequestProperty('User-Agent', 'ACS-SSC27Official-Build')
+        connection.setInstanceFollowRedirects(true)
+        if (!'https'.equalsIgnoreCase(connection.getURL().getProtocol())) throw new GradleException('Google Sans Flex download must use HTTPS.')
+        byte[] archive = connection.getInputStream().withCloseable { input ->
+            def output = new java.io.ByteArrayOutputStream()
+            byte[] buffer = new byte[8192]
+            int count
+            long total = 0L
+            while ((count = input.read(buffer)) != -1) {
+                total += count
+                if (total > 20L * 1024L * 1024L) throw new GradleException('Google Sans Flex archive exceeded the 20 MB safety limit.')
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(archive)
+        def actualSha = digest.collect { String.format('%02x', it & 0xff) }.join()
+        if (actualSha != googleSansZipSha256) {
+            throw new GradleException("Google Sans Flex archive checksum mismatch. Expected ${googleSansZipSha256}, got ${actualSha}")
+        }
+        def zip = new java.util.zip.ZipInputStream(new ByteArrayInputStream(archive))
+        byte[] selectedBytes = null
+        String selectedName = null
+        try {
+            java.util.zip.ZipEntry entry
+            while ((entry = zip.nextEntry) != null) {
+                def lower = entry.name.toLowerCase(Locale.ROOT)
+                if (!entry.directory && lower.contains('googlesansflex') && lower.endsWith('.ttf')) {
+                    def bytes = zip.readAllBytes()
+                    if (selectedBytes == null || (lower.contains('variable') && !selectedName.toLowerCase(Locale.ROOT).contains('variable')) || bytes.length > selectedBytes.length) {
+                        selectedBytes = bytes
+                        selectedName = entry.name
+                    }
+                }
+                zip.closeEntry()
+            }
+        } finally {
+            zip.close()
+        }
+        if (selectedBytes == null || selectedBytes.length < 100_000) {
+            throw new GradleException('The verified Google Sans Flex Android archive did not contain the expected TTF file.')
+        }
+        googleSansOutput.bytes = selectedBytes
+        licenseFile.parentFile.mkdirs()
+        if (!licenseFile.isFile()) {
+            def licenseConnection = new URL('https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/OFL.txt').openConnection()
+            licenseConnection.setConnectTimeout(15000)
+            licenseConnection.setReadTimeout(20000)
+            byte[] licenseBytes = licenseConnection.getInputStream().withCloseable { it.bytes }
+            def licenseText = new String(licenseBytes, 'UTF-8')
+            if (licenseBytes.length > 65536 || !licenseText.contains('SIL OPEN FONT LICENSE')) {
+                throw new GradleException('Could not verify the official Google Sans Flex OFL license text.')
+            }
+            licenseFile.bytes = licenseBytes
+        }
+        logger.lifecycle("Prepared Google Sans Flex from ${selectedName} (${selectedBytes.length} bytes).")
+    }
+}
+
+tasks.register('syncWebContent', Sync) {
+    dependsOn tasks.named('prepareGoogleSansFlex')
+    doFirst {
+        def bengaliFont = file('src/main/assets/fonts/acs_bengali.ttf')
+        if (!bengaliFont.isFile()) {
+            throw new GradleException('Missing Android Bengali font. Add acs_bengali.ttf to app/src/main/assets/fonts/ before building.')
+        }
+    }
+    from(webSourceDir)
+    from(file('src/main/assets/fonts')) {
+        include 'acs_bengali.ttf'
+        into 'fonts'
+    }
+    into(file('src/main/assets/www'))
+}
+
+tasks.named('preBuild').configure {
+    dependsOn tasks.named('syncWebContent')
+}

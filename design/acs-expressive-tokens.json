@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "designSystem": "ACS SSC27Official · Material 3 Expressive web layer",
+  "sourceAccents": {
+    "primary": "#F0A020",
+    "secondary": "#F04050",
+    "tertiary": "#0090E0"
+  },
+  "light": {
+    "background": "#FBF7F0",
+    "surface": "#FFFCF6",
+    "surfaceContainerLowest": "#F7F2E9",
+    "surfaceContainerLow": "#F7F2E9",
+    "surfaceContainer": "#EEE8DE",
+    "surfaceContainerHigh": "#E7E0D5",
+    "surfaceContainerHighest": "#DED7CB",
+    "onSurface": "#211A13",
+    "onSurfaceVariant": "#4E453A",
+    "outline": "#817668",
+    "primary": "#795600",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#FFE0A8",
+    "onPrimaryContainer": "#281900",
+    "secondary": "#9D3F50",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#FFD9E0",
+    "onSecondaryContainer": "#3F0717",
+    "tertiary": "#00648A",
+    "onTertiary": "#FFFFFF",
+    "tertiaryContainer": "#C8E7F7",
+    "onTertiaryContainer": "#001E2B",
+    "error": "#B3261E"
+  },
+  "dark": {
+    "background": "#111319",
+    "surface": "#191D25",
+    "surfaceContainerLowest": "#171B22",
+    "surfaceContainerLow": "#171B22",
+    "surfaceContainer": "#202630",
+    "surfaceContainerHigh": "#2B3340",
+    "surfaceContainerHighest": "#37404D",
+    "onSurface": "#F2E6D6",
+    "onSurfaceVariant": "#D2C5B5",
+    "outline": "#958979",
+    "primary": "#F5BE68",
+    "onPrimary": "#432C00",
+    "primaryContainer": "#684500",
+    "onPrimaryContainer": "#FFDEA8",
+    "secondary": "#FFB2BD",
+    "onSecondary": "#581D2B",
+    "secondaryContainer": "#793442",
+    "onSecondaryContainer": "#FFD9E0",
+    "tertiary": "#8CCBF0",
+    "onTertiary": "#003548",
+    "tertiaryContainer": "#004E66",
+    "onTertiaryContainer": "#C7E9FF",
+    "error": "#FFB4AB"
+  },
+  "dynamicColor": {
+    "supportedAndroidApi": 31,
+    "default": "acs",
+    "userSelectable": true,
+    "webFallback": "acs"
+  },
+  "typography": {
+    "latin": "Google Sans Flex",
+    "latinWeightRange": [
+      100,
+      1000
+    ],
+    "androidBengali": "ACS Bengali",
+    "bengaliUnicode": "U+0964-0965, U+0980-09FF",
+    "desktopBengali": "system fallback"
+  },
+  "shape": {
+    "hero": "42px 42px 42px 18px",
+    "courseCard": "30px 30px 30px 14px",
+    "section": "24px 24px 24px 12px",
+    "control": "999px",
+    "iconTile": "varied rounded square/circle"
+  },
+  "motion": {
+    "standard": "cubic-bezier(.2, 0, 0, 1)",
+    "expressive": "cubic-bezier(.18, .88, .28, 1.16)",
+    "shortMs": 160,
+    "mediumMs": 280,
+    "longMs": 440,
+    "respectReducedMotion": true
+  },
+  "navigation": {
+    "wide": "drawer",
+    "tablet": "rail",
+    "phone": [
+      "Home",
+      "Courses",
+      "Search",
+      "Saved",
+      "Settings"
+    ]
+  },
+  "note": "Curated ACS semantic role colors; not a direct Material Theme Builder export. On Android 12+ the native bridge can optionally inject wallpaper-derived system role values. Browser transitions are CSS implementations inspired by expressive motion principles, not Compose MotionScheme APIs."
+}
