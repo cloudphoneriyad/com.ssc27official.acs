@@ -1,0 +1,67 @@
+ACS SSC27Official v1.2.0 — COMPLETE STABLE SOURCE PACKAGE
+
+This archive contains the complete Stable source tree at repository-root level.
+Upload the archive contents (including .github/) to the GitHub repository root.
+Only android-release.yml and publish-content.yml are included as workflows.
+No Preview APK workflow, Debug APK workflow, Android keystore, private content key, or font binary is included.
+The optional Bengali font must only be added after redistribution rights are confirmed.
+
+Files included before this inventory: 57
+
+     4640 bytes  .github/workflows/android-release.yml
+     4026 bytes  .github/workflows/publish-content.yml
+      539 bytes  .gitignore
+     4486 bytes  README-FIRST.md
+     1840 bytes  README.md
+     1744 bytes  STABLE_RELEASE_NOTES.md
+      559 bytes  START_PC_VERSION.bat
+       59 bytes  android/.gitignore
+      725 bytes  android/BENGALI_FONT_RIGHTS_NOTICE.md
+      789 bytes  android/BUILD_APK_WINDOWS.bat
+     3304 bytes  android/CHANGELOG.md
+     1053 bytes  android/FONT_ASSET_SETUP.md
+     8070 bytes  android/README.md
+     6858 bytes  android/app/build.gradle
+       71 bytes  android/app/proguard-rules.pro
+     1439 bytes  android/app/src/main/AndroidManifest.xml
+        0 bytes  android/app/src/main/assets/fonts/.gitkeep
+      392 bytes  android/app/src/main/assets/update/content-public-key.der.b64
+    28836 bytes  android/app/src/main/java/com/ssc27official/acs/ContentUpdateManager.java
+    27353 bytes  android/app/src/main/java/com/ssc27official/acs/MainActivity.java
+     2072 bytes  android/app/src/main/java/com/ssc27official/acs/SplashActivity.java
+      296 bytes  android/app/src/main/res/drawable/splash_background.xml
+   227281 bytes  android/app/src/main/res/drawable-nodpi/acs_logo.png
+    56514 bytes  android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+     1948 bytes  android/app/src/main/res/layout/activity_splash.xml
+      267 bytes  android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+      267 bytes  android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+     7501 bytes  android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+     7501 bytes  android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+     4133 bytes  android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+     4133 bytes  android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+    11258 bytes  android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+    11258 bytes  android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+    19946 bytes  android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+    19946 bytes  android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+    29325 bytes  android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+    29325 bytes  android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+      358 bytes  android/app/src/main/res/values/colors.xml
+      192 bytes  android/app/src/main/res/values/strings.xml
+     1139 bytes  android/app/src/main/res/values/styles.xml
+       73 bytes  android/build.gradle
+      155 bytes  android/gradle.properties
+      334 bytes  android/settings.gradle
+     7875 bytes  design/MATERIAL_3_EXPRESSIVE_SPEC.md
+     2996 bytes  design/acs-expressive-tokens.json
+      695 bytes  docs/ANONYMITY.md
+     2441 bytes  docs/CONTENT_UPDATE_PROCESS.md
+     3957 bytes  docs/RELEASE_CHECKLIST.md
+     6199 bytes  scripts/build_content_release.py
+     3550 bytes  scripts/prepare_google_sans_flex.py
+     8666 bytes  scripts/validate_project.py
+     1318 bytes  scripts/verify_manifest_signature.py
+      255 bytes  update/beta.json
+      259 bytes  update/stable.json
+      241 bytes  web/content-version.json
+    54625 bytes  web/css/m3-expressive-system.css
+   523413 bytes  web/index.html
